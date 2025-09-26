@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FitGym AI Manager</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: rgba(255,255,255,0.9);
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            color: #667eea;
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .chat-box {
+            background: rgba(255,255,255,0.95);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+
+        .quick-btns {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .quick-btn {
+            background: linear-gradient(135deg, #48bb78, #38a169);
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: transform 0.2s;
+        }
+
+        .quick-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .messages {
+            height: 400px;
+            overflow-y: auto;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            background: #f8f9fa;
+        }
+
+        .message {
+            margin-bottom: 15px;
+            padding: 12px;
+            border-radius: 10px;
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .user {
+            background: #667eea;
+            color: white;
+            margin-left: 20%;
+            border-radius: 10px 10px 2px 10px;
+        }
+
+        .ai {
+            background: #e9ecef;
+            color: #333;
+            margin-right: 20%;
+            border-radius: 10px 10px 10px 2px;
+            white-space: pre-wrap;
+        }
+
+        .input-area {
+            display: flex;
+            gap: 10px;
+        }
+
+        .input-area input {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .input-area input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .send-btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .send-btn:hover {
+            transform: translateY(-1px);
+        }
+
+        .send-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .api-info {
+            background: rgba(255,255,255,0.9);
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 12px;
+            color: #666;
+            text-align: center;
+        }
+
+        .status {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background: #48bb78;
+            border-radius: 50%;
+            margin-right: 5px;
+            animation: blink 2s infinite;
+        }
+
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0.5; }
+        }
+
+        @media (max-width: 600px) {
+            .messages {
+                height: 300px;
+            }
+            .user, .ai {
+                margin-left: 0;
+                margin-right: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>🏋️ FitGym AI Manager</h1>
+            <p><span class="status"></span>AI sport zal menejeri sizga yordam beradi</p>
+        </div>
+
+        <!-- Chat -->
+        <div class="chat-box">
+            <!-- Quick Buttons -->
+            <div class="quick-btns">
+                <button class="quick-btn" onclick="quickMsg('Xizmatlar haqida')">🏃 Xizmatlar</button>
+                <button class="quick-btn" onclick="quickMsg('Abonement narxlari')">💰 Narxlar</button>
+                <button class="quick-btn" onclick="quickMsg('Mashg\'ulot jadvali')">📅 Jadval</button>
+                <button class="quick-btn" onclick="quickMsg('Telefon raqam')">📞 Kontakt</button>
+            </div>
+
+            <!-- Messages -->
+            <div class="messages" id="messages">
+                <div class="message ai">
+                    <strong>🏋️ FitGym AI:</strong> Salom! Men sport zal AI menjejeringizman. Sizga qanday yordam bera olaman?
+                </div>
+            </div>
+
+            <!-- Input -->
+            <div class="input-area">
+                <input type="text" id="userInput" placeholder="Savolingizni yozing..." onkeypress="handleEnter(event)">
+                <button class="send-btn" id="sendBtn" onclick="sendMessage()">Yuborish</button>
+            </div>
+        </div>
+
+        <!-- API Info -->
+        <div class="api-info">
+            Backend: <strong>http://localhost:8000</strong> |
+            Endpoints: /api/chat, /api/services, /api/memberships, /api/contact
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:8000';
+
+        function addMessage(text, isUser = false) {
+            const messages = document.getElementById('messages');
+            const div = document.createElement('div');
+            div.className = `message ${isUser ? 'user' : 'ai'}`;
+
+            if (isUser) {
+                div.innerHTML = `<strong>Siz:</strong> ${text}`;
+            } else {
+                div.innerHTML = `<strong>🏋️ FitGym AI:</strong> ${text}`;
+            }
+
+            messages.appendChild(div);
+            messages.scrollTop = messages.scrollHeight;
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('userInput');
+            const btn = document.getElementById('sendBtn');
+            const message = input.value.trim();
+
+            if (!message) return;
+
+            // Add user message
+            addMessage(message, true);
+            input.value = '';
+            btn.disabled = true;
+            btn.textContent = 'Yubormoqda...';
+
+            try {
+                const response = await fetch(`${API_URL}/api/chat`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message: message })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+
+                const data = await response.json();
+                addMessage(data.response);
+
+            } catch (error) {
+                console.error('API Error:', error);
+                addMessage(`❌ Xatolik: ${error.message}\n\n🔄 Backend serverni ishga tushiring:\npython main.py`);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Yuborish';
+            }
+        }
+
+        function quickMsg(message) {
+            document.getElementById('userInput').value = message;
+            sendMessage();
+        }
+
+        function handleEnter(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        // Check backend connection
+        fetch(`${API_URL}/`)
+            .then(response => response.json())
+            .then(data => {
+                console.log('✅ Backend connected:', data);
+            })
+            .catch(error => {
+                console.warn('⚠️ Backend not connected:', error);
+                addMessage('⚠️ Backend bilan ulanish yo\'q. Server ishga tushirganingizga ishonch hosil qiling.');
+            });
+    </script>
+</body>
+</html>
